@@ -6,7 +6,7 @@
   (function () {
     try {
       var dv = localStorage.getItem('dataVer');
-      if (dv === '125') return;
+      if (dv === '128') return;
       var MM = (D.home && D.home.migrate) || {};
       function remapKey(map, k) {
         var q = k.lastIndexOf('||'); if (q < 0) return k;
@@ -20,9 +20,9 @@
         Object.keys(nt).forEach(function (k) { var to = k.indexOf('s:') === 0 && R[k.slice(2)] ? 's:' + R[k.slice(2)] : k; out[to] = out[to] ? out[to] + '\n' + nt[k] : nt[k]; });
         localStorage.setItem('notes', JSON.stringify(out));
       }
-      if (dv === '124' || dv === '119' || dv === '118' || dv === '117' || dv === '116' || dv === '114' || dv === '110') {
-        remapHi((dv === '124' ? MM.hi8 : dv === '119' ? MM.hi7 : dv === '118' ? MM.hi6 : dv === '117' ? MM.hi5 : dv === '116' ? MM.hi4 : dv === '114' ? MM.hi3 : MM.hi2) || {}); renNotes();
-        localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl'); localStorage.setItem('dataVer', '125'); return;
+      if (dv === '127' || dv === '125' || dv === '124' || dv === '119' || dv === '118' || dv === '117' || dv === '116' || dv === '114' || dv === '110') {
+        remapHi((dv === '127' ? MM.hi10 : dv === '125' ? MM.hi9 : dv === '124' ? MM.hi8 : dv === '119' ? MM.hi7 : dv === '118' ? MM.hi6 : dv === '117' ? MM.hi5 : dv === '116' ? MM.hi4 : dv === '114' ? MM.hi3 : MM.hi2) || {}); renNotes();
+        localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl'); localStorage.setItem('dataVer', '128'); return;
       }
       var M = (D.home && D.home.migrate) || { hi: {}, notes: {} };
       var hi = JSON.parse(localStorage.getItem('schemaHi') || '[]'); var nh = {};
@@ -32,7 +32,7 @@
       localStorage.setItem('notes', JSON.stringify(out));
       localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl');
       remapHi(MM.hi2 || {}); renNotes();
-      localStorage.setItem('dataVer', '125');
+      localStorage.setItem('dataVer', '128');
     } catch (e) {}
   })();
 
@@ -386,6 +386,7 @@
     if (route.name === 'racc') return raccDetail(route.arg);
     if (route.name === 'preferiti') return preferitiScreen();
     if (route.name === 'allena') return alScreen();
+    if (route.name === 'errori') return erScreen();
     if (route.name === 'componi') return componiScreen();
     if (route.name === 'composed') return composedScreen();
     return home();
@@ -866,6 +867,36 @@
     document.getElementById('alres').innerHTML = h + '<div class="alr"><b>' + esc(tn) + '</b>' + (f ? ' <span class="alf">' + esc(f) + '</span>' : '') + '<br>Motivo: ' + esc(alName(A.M, x.m)) + '</div><div class="alwhy">' + esc(x.why) + '</div>';
   }
 
+  /* ---------- Ripasso errori (dal Promemoria) ---------- */
+  var erCur = null, erShown = false, erOnlyRev = false, erSeen = {};
+  function erStat() { return load('errStat', { ok: {}, rev: {} }); }
+  function erPool() {
+    var P = (D.schemi && D.schemi[0] && D.schemi[0].rows) || [], sec = '', out = [];
+    P.forEach(function (r) { if (r[0].indexOf('§') === 0) { sec = r[0].replace(/^§\s*/, ''); return; } if (r[1]) out.push({ k: r[0], w: r[0], r: r[1], y: r[2] || '', s: sec }); });
+    return out;
+  }
+  function erPick() {
+    var pool = erPool(), st = erStat(); if (!pool.length) return null;
+    if (erOnlyRev) { var rv = pool.filter(function (p) { return st.rev[p.k]; }); if (rv.length) pool = rv; }
+    var fresh = pool.filter(function (p) { return !erSeen[p.k]; });
+    if (!fresh.length) { erSeen = {}; fresh = pool; }
+    var rv2 = fresh.filter(function (p) { return st.rev[p.k]; });
+    var c = (rv2.length && Math.random() < 0.5) ? rv2 : fresh;
+    var p = c[Math.floor(Math.random() * c.length)]; erSeen[p.k] = 1; return p;
+  }
+  function erCard() {
+    if (!erCur) erCur = erPick(); var c = erCur; if (!c) return '<div class="note">Nessun errore disponibile.</div>';
+    return '<div class="card alcard"><div class="alhint">' + esc(c.s) + '</div>' +
+      '<div class="alq"><span class="bad">✗ ' + esc(c.w) + '</span></div>' +
+      '<div class="alhint">Come si scrive giusto? Pensaci, poi tocca «Mostra».</div>' +
+      '<div class="cbtns"><button class="cbtn check" data-act="er-show">Mostra</button><button class="cbtn next" data-act="er-next">Prossimo →</button></div>' +
+      '<div id="erres"></div></div>';
+  }
+  function erScreen() {
+    var st = erStat(), n = erPool().length, ok = Object.keys(st.ok).length, rv = Object.keys(st.rev).length;
+    return topBar('Ripasso errori', 'home') + '<main class="fade"><div class="alstat">Dal Promemoria · ' + n + ' errori · lo sapevo: ' + ok + ' · da rivedere: ' + rv + ' <button class="chip2' + (erOnlyRev ? ' on' : '') + '" data-act="er-only">solo da rivedere</button>' + (ok + rv ? ' <button class="chip2" data-act="er-reset">azzera</button>' : '') + '</div><div id="erwrap">' + erCard() + '</div></main>';
+  }
+
   /* ---------- Frase del giorno (componi) ---------- */
   var composePrompt = null;
   function pickCompose() { var p = flashPool(); composePrompt = p[Math.floor(Math.random() * p.length)]; }
@@ -955,7 +986,7 @@
 
   /* ---------- home ---------- */
   function home() {
-    return '<div class="top"><span class="title">Il mio inglese</span><span class="spacer"></span><span style="color:#b0b0b6;font-size:12px;font-weight:600">v126</span></div>' +
+    return '<div class="top"><span class="title">Il mio inglese</span><span class="spacer"></span><span style="color:#b0b0b6;font-size:12px;font-weight:600">v129</span></div>' +
       '<div class="search"><input id="q" type="search" placeholder="Cerca ovunque (regole, parole, racconti…)" autocomplete="off"></div>' +
       '<main class="fade" id="body">' + homeBody('') + '</main>';
   }
@@ -1012,7 +1043,7 @@
     return '<div class="card think3"><div class="head"><span class="ctitle">🧩 Prima di scrivere: 3 domande</span></div>' +
       '<div class="wstep"><span class="wn">1</span><b>Chi fa cosa?</b> Scegli un soggetto e un verbo semplice. Non cercare ancora le parole italiane.</div>' +
       '<div class="wstep"><span class="wn">2</span><b>Quando?</b> L’etichetta sceglie il tempo:<div class="t3chips">' + T.map(function (t) { return '<span class="t3"><i>' + esc(t[0]) + '</i> → <b>' + esc(t[1]) + '</b></span>'; }).join('') + '</div>' +
-      '<div class="wlk" data-act="go2" data-arg="schema:Mappa dei tempi"><span>Apri la Mappa dei tempi</span><span class="chev">›</span></div><div class="wlk" data-act="go" data-arg="allena"><span>🎯 Allenati sui tempi</span><span class="chev">›</span></div></div>' +
+      '<div class="wlk" data-act="go2" data-arg="schema:Mappa dei tempi"><span>Apri la Mappa dei tempi</span><span class="chev">›</span></div><div class="wlk" data-act="go" data-arg="allena"><span>🎯 Allenati sui tempi</span><span class="chev">›</span></div><div class="wlk" data-act="go" data-arg="errori"><span>🔴 Ripassa i miei errori</span><span class="chev">›</span></div></div>' +
       '<div class="wstep"><span class="wn">3</span><b>Con parole che conosco?</b> Se manca una parola, dì lo stesso concetto in modo più semplice: «I\'m very busy» invece di cercare «sono sommersa di lavoro».</div>' +
       '<div class="wtnote">Esercizio: nel campo «Da tradurre» scrivi la situazione in italiano, poi scrivi in inglese senza riguardare l’italiano; solo dopo controlla.</div></div>';
   }
@@ -1059,6 +1090,7 @@
       tile('irregolari', '🔁', 'Verbi irregolari', (D.irregolari ? D.irregolari.length : 0) + ' verbi') +
       tile('flashcard', '🃏', 'Flashcard', 'Ripassa') +
       tile('allena', '🎯', 'Allenamento tempi', 'motivi e parole magiche') +
+      tile('errori', '🔴', 'Ripasso errori', 'dal Promemoria') +
       tile('componi', '✍️', 'Frase del giorno', 'Esercitati') +
       tile('canzoni', '🎵', 'Canzoni', D.canzoni.length + ' brani') +
       tile('racconti', '📖', 'Testi', D.racconti.length + ' racconti, ' + (D.schemi || []).filter(function (x) { return isConv(x.title); }).length + ' conversazioni') +
@@ -1347,6 +1379,11 @@
     else if (act === 'gopend') { diaPers = 'sospeso'; go('diario'); }
     else if (act === 'wt-check') { var wt = document.getElementById('wtext'); wText = wt ? wt.value : ''; save('wtext', wText); wRes = wtResult(); var wr = document.getElementById('wres'); if (wr) wr.innerHTML = wRes; }
     else if (act === 'wt-clear') { wText = ''; save('wtext', ''); wRes = ''; var wt2 = document.getElementById('wtext'); if (wt2) wt2.value = ''; var wr2 = document.getElementById('wres'); if (wr2) wr2.innerHTML = ''; }
+    else if (act === 'er-show') { var ec = erCur; if (!ec) return; document.getElementById('erres').innerHTML = '<div class="alr ok">✓ ' + esc(ec.r) + '</div>' + (ec.y ? '<div class="alwhy">' + esc(ec.y) + '</div>' : '') + '<div class="cbtns"><button class="cbtn save" data-act="er-ok">Lo sapevo ✓</button><button class="cbtn next" data-act="er-rev">Da rivedere ✗</button></div>'; }
+    else if (act === 'er-ok' || act === 'er-rev') { var st2 = erStat(); if (erCur) { if (act === 'er-ok') { st2.ok[erCur.k] = 1; delete st2.rev[erCur.k]; } else { st2.rev[erCur.k] = 1; delete st2.ok[erCur.k]; } save('errStat', st2); } erCur = erPick(); render(); }
+    else if (act === 'er-next') { erCur = erPick(); var ew = document.getElementById('erwrap'); if (ew) ew.innerHTML = erCard(); }
+    else if (act === 'er-only') { erOnlyRev = !erOnlyRev; erCur = null; erSeen = {}; render(); }
+    else if (act === 'er-reset') { if (confirm('Azzerare il ripasso degli errori?')) { save('errStat', { ok: {}, rev: {} }); render(); } }
     else if (act === 'al-mode') { alMode = arg; alCur = null; alSeen = {}; render(); }
     else if (act === 'al-next') { alCur = alPick(); var aw = document.getElementById('alwrap'); if (aw) aw.innerHTML = alCard(); }
     else if (act === 'al-check') alCheck();
