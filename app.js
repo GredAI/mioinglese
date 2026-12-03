@@ -6,7 +6,7 @@
   (function () {
     try {
       var dv = localStorage.getItem('dataVer');
-      if (dv === '130') return;
+      if (dv === '133') return;
       var MM = (D.home && D.home.migrate) || {};
       function remapKey(map, k) {
         var q = k.lastIndexOf('||'); if (q < 0) return k;
@@ -20,9 +20,9 @@
         Object.keys(nt).forEach(function (k) { var to = k.indexOf('s:') === 0 && R[k.slice(2)] ? 's:' + R[k.slice(2)] : k; out[to] = out[to] ? out[to] + '\n' + nt[k] : nt[k]; });
         localStorage.setItem('notes', JSON.stringify(out));
       }
-      if (dv === '129' || dv === '128' || dv === '127' || dv === '125' || dv === '124' || dv === '119' || dv === '118' || dv === '117' || dv === '116' || dv === '114' || dv === '110') {
-        remapHi(((dv === '129' || dv === '128') ? MM.hi11 : dv === '127' ? MM.hi10 : dv === '125' ? MM.hi9 : dv === '124' ? MM.hi8 : dv === '119' ? MM.hi7 : dv === '118' ? MM.hi6 : dv === '117' ? MM.hi5 : dv === '116' ? MM.hi4 : dv === '114' ? MM.hi3 : MM.hi2) || {}); renNotes();
-        localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl'); localStorage.setItem('dataVer', '130'); return;
+      if (dv === '132' || dv === '131' || dv === '130' || dv === '129' || dv === '128' || dv === '127' || dv === '125' || dv === '124' || dv === '119' || dv === '118' || dv === '117' || dv === '116' || dv === '114' || dv === '110') {
+        remapHi((dv === '132' ? MM.hi13 : (dv === '131' || dv === '130') ? MM.hi12 : (dv === '129' || dv === '128') ? MM.hi11 : dv === '127' ? MM.hi10 : dv === '125' ? MM.hi9 : dv === '124' ? MM.hi8 : dv === '119' ? MM.hi7 : dv === '118' ? MM.hi6 : dv === '117' ? MM.hi5 : dv === '116' ? MM.hi4 : dv === '114' ? MM.hi3 : MM.hi2) || {}); renNotes();
+        localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl'); localStorage.setItem('dataVer', '133'); return;
       }
       var M = (D.home && D.home.migrate) || { hi: {}, notes: {} };
       var hi = JSON.parse(localStorage.getItem('schemaHi') || '[]'); var nh = {};
@@ -32,7 +32,7 @@
       localStorage.setItem('notes', JSON.stringify(out));
       localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl');
       remapHi(MM.hi2 || {}); renNotes();
-      localStorage.setItem('dataVer', '130');
+      localStorage.setItem('dataVer', '133');
     } catch (e) {}
   })();
 
@@ -471,13 +471,34 @@
     var note = '<div class="schemenote" style="margin:0 4px 10px">Nota: <b>be</b> è irregolare anche al presente (I am · you/we/they are · he/she/it is), was/were al passato. <b>Read</b> si scrive uguale in tutte e tre le forme, ma al passato e al participio si pronuncia come "red".</div>';
     return note + alphaList(arr, verbRow);
   }
+  function phrasalGuide() {
+    function li(a) { return a.map(function (x) { return '<li>' + x + '</li>'; }).join(''); }
+    var bad = function (t) { return '<span class="bad">✗ ' + t + '</span>'; }, good = function (t) { return '<span class="good">✓ ' + t + '</span>'; };
+    var P = [['up', 'finire del tutto (use up, eat up) · aumentare (speed up, turn up)'], ['off', 'separare, fermare (call off, put off, lay off)'], ['out', 'rendere noto, fino in fondo (find out, point out, sort out)'], ['down', 'ridurre (cut down, turn down) · mettere su carta (write down)'], ['on', 'continuare (carry on, go on, keep on)'], ['over', 'di nuovo, rifletterci (go over, think over, take over)'], ['through', 'dall’inizio alla fine (go through, get through)'], ['back', 'restituire, tornare (call back, get back, pay back)']];
+    var F = [['put off', 'postpone', 'rimandare'], ['call off', 'cancel', 'annullare'], ['find out', 'discover', 'scoprire'], ['set up', 'establish', 'avviare, organizzare'], ['carry out', 'conduct', 'svolgere'], ['look into', 'investigate', 'indagare'], ['bring up', 'raise', 'sollevare un argomento'], ['go over', 'review', 'rivedere'], ['sort out', 'resolve', 'risolvere'], ['cut down on', 'reduce', 'ridurre']];
+    return '<details class="pguide card"><summary>📘 Come funzionano (i 4 tipi) · Turn it down, not turn down it</summary>' +
+      '<div class="pg"><p>Due errori: <b>1.</b> dove mettere l’oggetto (' + good('turn it down') + ' ' + bad('turn down it') + ') · <b>2.</b> quale verbo usare quando scrivi o parli (put off nel parlato, postpone nei documenti).</p>' +
+      '<p class="pgold"><b>Regola d’oro:</b> impara ogni phrasal verb CON IL PRONOME: turn it down, look after it, put up with it. Così l’ordine delle parole è già memorizzato.</p>' +
+      '<h4>Tipo 1 — senza oggetto</h4><ul>' + li(['The printer broke down again. (guastarsi)', 'Something has come up. (un imprevisto)', 'Only four people turned up. (presentarsi)', 'Se lo fa una persona: She took the printer apart / took it apart (take apart è separabile).']) + '</ul>' +
+      '<h4>Tipo 2 — separabile</h4><ul>' + li(['Con un <b>nome</b>: due ordini → turn down the offer / turn the offer down', 'Con un <b>pronome</b> (it, them, him, her, me, us, you): SEMPRE in mezzo ' + good('Turn it down.') + ' ' + bad('Turn down it.'), 'Oggetto <b>lungo</b>: alla fine → She handed in the notice she had been writing all weekend.', 'Perché: la fine della frase = informazione nuova; il pronome non è mai nuovo.', 'Esempi: phase out the old system / phase it out · scale back the project / scale it back']) + '</ul>' +
+      '<h4>Tipo 3 — inseparabile (l’oggetto va sempre dopo)</h4><ul>' + li([good('She looked after the children.') + ' ' + good('She looked after them.') + ' ' + bad('She looked them after.'), 'È l’opposto del tipo 2: per questo si confondono.', 'look into = indagare · deal with = occuparsi di · go over = rivedere · get over = superare (malattia, delusione) · come across = imbattersi in · run into = incontrare per caso · stand for = significare (sigle) · look after = prendersi cura di', 'Indizio: spesso finiscono con una preposizione (into, with, over, across).']) + '</ul>' +
+      '<h4>Tipo 4 — tre parole (mai separare)</h4><ul>' + li([good('I can’t put up with it any longer.') + ' ' + bad('I can’t put up it with.') + ' ' + bad('I can’t put it up with.'), 'put up with = sopportare · look forward to = non vedere l’ora di · get on with = andare d’accordo con / continuare · catch up on = recuperare · cut down on = ridurre · come up with = farsi venire in mente · get out of = evitare di fare · keep up with = stare al passo con']) + '</ul>' +
+      '<p>⚠ <b>Trappola: look forward to + -ing</b> ' + bad('I look forward to meet you.') + ' ' + good('I look forward to meeting you.') + '<br>«to» qui è una preposizione: dopo una preposizione si usa -ing (anche be used to, object to, get round to). Test: se dopo «to» puoi mettere un nome, è una preposizione → -ing.</p>' +
+      '<h4>Cosa significano le particelle (un indizio, non una regola)</h4><ul>' + li(P.map(function (x) { return '<b>' + x[0] + '</b> = ' + x[1]; }).concat(['phase out = eliminare gradualmente · scale back = ridimensionare', '⚠ Non sempre funziona: look up = cercare (sul dizionario), NON guardare in su; give up = rinunciare, smettere'])) + '</ul>' +
+      '<h4>Parlato / email o documenti formali?</h4><table class="pgt"><tr><th>Parlato, email</th><th>Formale</th><th></th></tr>' + F.map(function (x) { return '<tr><td><b>' + x[0] + '</b></td><td>' + x[1] + '</td><td>' + x[2] + '</td></tr>'; }).join('') + '</table>' +
+      '<p>Nel parlato e nelle email usa i phrasal verbs: le parole formali suonano fredde.<br>' + bad('I should like to postpone our meeting and subsequently reschedule it.') + ' (troppo formale per un messaggio)<br>' + good('Can we put the meeting off and find another time?') + '</p>' +
+      '<h4>Parlato o scritto: come scegliere in un secondo</h4><p><b>Domanda da farsi: qualcuno lo firmerà o lo archivierà?</b></p><ul>' + li(['<b>SÌ</b> (contratti, regolamenti, report pubblicati, reclami formali) → verbo formale singolo', '<b>NO</b> (riunioni, telefonate, email a colleghi, messaggi) → phrasal verb (non è slang, è la forma normale)']) + '</ul>' +
+      '<p>Esempi sbagliati (non grammaticalmente, ma nel tono):<br>' + bad('A un collega: Shall we postpone and subsequently reconvene?') + '<br>' + good('Shall we put it off and pick it up next week?') + '<br>' + bad('In un contratto: The supplier may call off the agreement.') + '<br>' + good('The supplier may terminate the agreement.') + '</p>' +
+      '<p>⚠ <b>Non serve rendere tutto phrasal.</b> investigate, reduce, cancel sono inglese normale, vanno bene anche nelle email. Il problema sono solo le parole latine «pesanti»: subsequently, endeavour (UK) / endeavor (US), utilise (UK) / utilize (US), commence. Se non lo diresti ad alta voce, non scriverlo a un collega.<br>sort it out = sistemarlo · get back to you = farti sapere</p>' +
+      '<h4>Come suonano</h4><ul>' + li(['L’accento cade sulla <b>particella</b>: turn it DOWN · put it OFF · fill it IN ' + bad('TURN it down'), 'Se alla fine c’è un <b>nome nuovo</b>, l’accento va sul nome: She turned down the OFFER (l’informazione nuova vince sempre).', 'Nel parlato veloce sembrano una parola sola: carry-ON.']) + '</ul></div></details>';
+  }
   function phrasalBody(term) {
     var t = term.toLowerCase();
     var arr = (D.phrasal || []).map(function (d, i) { return { d: d, i: i }; })
       .filter(function (x) { return !t || sm((x.d.pv + ' ' + x.d.it + ' ' + x.d.eq + ' ' + x.d.ex), t); });
     arr.sort(function (a, b) { return keyOf(a.d.pv) < keyOf(b.d.pv) ? -1 : 1; });
     if (!arr.length) return '<div class="empty">Nessun risultato.</div>';
-    var out = '', letter = '';
+    var out = t ? '' : phrasalGuide(), letter = '';
     arr.forEach(function (x) {
       var L = keyOf(x.d.pv)[0].toUpperCase();
       if (L !== letter) { letter = L; out += '<div class="letter">' + L + '</div>'; }
@@ -986,7 +1007,7 @@
 
   /* ---------- home ---------- */
   function home() {
-    return '<div class="top"><span class="title">Il mio inglese</span><span class="spacer"></span><span style="color:#b0b0b6;font-size:12px;font-weight:600">v131</span></div>' +
+    return '<div class="top"><span class="title">Il mio inglese</span><span class="spacer"></span><span style="color:#b0b0b6;font-size:12px;font-weight:600">v133</span></div>' +
       '<div class="search"><input id="q" type="search" placeholder="Cerca ovunque (regole, parole, racconti…)" autocomplete="off"></div>' +
       '<main class="fade" id="body">' + homeBody('') + '</main>';
   }
