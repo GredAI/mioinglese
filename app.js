@@ -6,8 +6,8 @@
   (function () {
     try {
       var dv = localStorage.getItem('dataVer');
-      if (dv === '135') return;
-      if (dv === '134') { localStorage.setItem('dataVer', '135'); return; }
+      if (dv === '137') return;
+      if (dv === '136') { localStorage.setItem('dataVer', '137'); return; }
       var MM = (D.home && D.home.migrate) || {};
       function remapKey(map, k) {
         var q = k.lastIndexOf('||'); if (q < 0) return k;
@@ -21,9 +21,9 @@
         Object.keys(nt).forEach(function (k) { var to = k.indexOf('s:') === 0 && R[k.slice(2)] ? 's:' + R[k.slice(2)] : k; out[to] = out[to] ? out[to] + '\n' + nt[k] : nt[k]; });
         localStorage.setItem('notes', JSON.stringify(out));
       }
-      if (dv === '133' || dv === '132' || dv === '131' || dv === '130' || dv === '129' || dv === '128' || dv === '127' || dv === '125' || dv === '124' || dv === '119' || dv === '118' || dv === '117' || dv === '116' || dv === '114' || dv === '110') {
-        remapHi((dv === '133' ? MM.hi14 : dv === '132' ? MM.hi13 : (dv === '131' || dv === '130') ? MM.hi12 : (dv === '129' || dv === '128') ? MM.hi11 : dv === '127' ? MM.hi10 : dv === '125' ? MM.hi9 : dv === '124' ? MM.hi8 : dv === '119' ? MM.hi7 : dv === '118' ? MM.hi6 : dv === '117' ? MM.hi5 : dv === '116' ? MM.hi4 : dv === '114' ? MM.hi3 : MM.hi2) || {}); renNotes();
-        localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl'); localStorage.setItem('dataVer', '135'); return;
+      if (dv === '135' || dv === '134' || dv === '133' || dv === '132' || dv === '131' || dv === '130' || dv === '129' || dv === '128' || dv === '127' || dv === '125' || dv === '124' || dv === '119' || dv === '118' || dv === '117' || dv === '116' || dv === '114' || dv === '110') {
+        remapHi(((dv === '135' || dv === '134') ? MM.hi15 : dv === '133' ? MM.hi14 : dv === '132' ? MM.hi13 : (dv === '131' || dv === '130') ? MM.hi12 : (dv === '129' || dv === '128') ? MM.hi11 : dv === '127' ? MM.hi10 : dv === '125' ? MM.hi9 : dv === '124' ? MM.hi8 : dv === '119' ? MM.hi7 : dv === '118' ? MM.hi6 : dv === '117' ? MM.hi5 : dv === '116' ? MM.hi4 : dv === '114' ? MM.hi3 : MM.hi2) || {}); renNotes();
+        localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl'); localStorage.setItem('dataVer', '137'); return;
       }
       var M = (D.home && D.home.migrate) || { hi: {}, notes: {} };
       var hi = JSON.parse(localStorage.getItem('schemaHi') || '[]'); var nh = {};
@@ -33,7 +33,7 @@
       localStorage.setItem('notes', JSON.stringify(out));
       localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl');
       remapHi(MM.hi2 || {}); renNotes();
-      localStorage.setItem('dataVer', '135');
+      localStorage.setItem('dataVer', '137');
     } catch (e) {}
   })();
 
@@ -832,7 +832,8 @@
   function alPick() {
     var A = D.allena; if (!A) return null;
     var st = alStat(), pool = [];
-    if (alMode === 'a') pool = (A.Q || []).map(function (x, i) { return { k: 'q' + i, x: x }; });
+    if (alMode === 'd') pool = (A.D || []).map(function (x, i) { return { k: 'd' + i, x: x }; });
+    else if (alMode === 'a') pool = (A.Q || []).map(function (x, i) { return { k: 'q' + i, x: x }; });
     else if (alMode === 's') pool = A.S.map(function (x, i) { return { k: 's' + i, x: x }; });
     else pool = A.I.map(function (x, i) { return { k: 'i' + i, x: x }; });
     if (alOnlyErr) { var e = pool.filter(function (p) { return st.err[p.k]; }); if (e.length) pool = e; }
@@ -879,7 +880,7 @@
   function alCard() {
     var A = D.allena; if (!A) return '<div class="note">Dati non disponibili.</div>';
     if (!alCur) alCur = alPick(); var c = alCur, x = c.x, st = alStat();
-    if (alMode === 'a') return '<div class="card alcard"><div class="alq">' + esc(x.q) + '</div><div class="alhint">Tocca la risposta giusta.</div>' + x.o.map(function (o, i) { return '<button class="aloptb" data-act="al-opt" data-arg="' + i + '">' + String.fromCharCode(65 + i) + ') ' + esc(o) + '</button>'; }).join('') + '<div id="alres"></div><div class="cbtns"><button class="cbtn next" data-act="al-next">Prossima →</button></div></div>';
+    if (alMode === 'a' || alMode === 'd') return '<div class="card alcard"><div class="alq">' + (alMode === 'd' && x.q.indexOf('Davanti') !== 0 && x.q.indexOf('Quando') !== 0 ? '👂 ' : '') + esc(x.q) + '</div><div class="alhint">' + (alMode === 'd' && x.q.indexOf('Davanti') !== 0 && x.q.indexOf('Quando') !== 0 ? 'Leggi come suona (MAIUSCOLO = forte): che frase è?' : 'Tocca la risposta giusta.') + '</div>' + x.o.map(function (o, i) { return '<button class="aloptb" data-act="al-opt" data-arg="' + i + '">' + String.fromCharCode(65 + i) + ') ' + esc(o) + '</button>'; }).join('') + '<div id="alres"></div><div class="cbtns"><button class="cbtn next" data-act="al-next">Prossima →</button></div></div>';
     var q = '';
     if (alMode === 'f') q = '<div class="alq">' + esc(x.en) + '</div><div class="alhint">Che tempo è e perché?</div>';
     else if (alMode === 's') q = '<div class="alq"><mark class="magic">' + esc(x.w) + '</mark></div><div class="alhint">' + esc(x.g) + ' — a quale tempo ti fa pensare?</div>';
@@ -893,7 +894,7 @@
   }
   function alScreen() {
     var st = alStat(), ne = Object.keys(st.err).length;
-    var tabs = [['f', 'Frase → motivo'], ['s', 'Parola magica'], ['t', 'Italiano → frase'], ['a', '🔊 Accento']].map(function (m) { return '<button class="chip2' + (alMode === m[0] ? ' on' : '') + '" data-act="al-mode" data-arg="' + m[0] + '">' + m[1] + '</button>'; }).join('');
+    var tabs = [['f', 'Frase → motivo'], ['s', 'Parola magica'], ['t', 'Italiano → frase'], ['a', '🔊 Accento'], ['d', '👂 Cosa senti?']].map(function (m) { return '<button class="chip2' + (alMode === m[0] ? ' on' : '') + '" data-act="al-mode" data-arg="' + m[0] + '">' + m[1] + '</button>'; }).join('');
     return topBar('Allenamento tempi', 'home') + '<main class="fade"><div class="chips wchips">' + tabs + '</div>' +
       '<div class="alstat">✓ ' + st.ok + ' su ' + st.n + ' · da ripassare: ' + ne + ' <button class="chip2' + (alOnlyErr ? ' on' : '') + '" data-act="al-only">solo errori</button>' + (st.n ? ' <button class="chip2" data-act="al-reset">azzera</button>' : '') + '</div>' +
       '<div id="alwrap">' + alCard() + '</div></main>';
@@ -1045,7 +1046,7 @@
 
   /* ---------- home ---------- */
   function home() {
-    return '<div class="top"><span class="title">Il mio inglese</span><span class="spacer"></span><span style="color:#b0b0b6;font-size:12px;font-weight:600">v135</span></div>' +
+    return '<div class="top"><span class="title">Il mio inglese</span><span class="spacer"></span><span style="color:#b0b0b6;font-size:12px;font-weight:600">v137</span></div>' +
       '<div class="search"><input id="q" type="search" placeholder="Cerca ovunque (regole, parole, racconti…)" autocomplete="off"></div>' +
       '<main class="fade" id="body">' + homeBody('') + '</main>';
   }
