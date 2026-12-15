@@ -406,3 +406,7 @@ table.scheme td.tc-r .cex{color:#c0392b;font-weight:400}
 details.gtop{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:8px;padding:0 14px}
 details.gtop summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:600;font-size:16px}
 details.gtop summary::-webkit-details-marker{display:none}details.gtop[open] summary .chev{transform:rotate(90deg)}details.gtop .gl{padding-bottom:10px}
+
+.oggi .orow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line)}.oggi .orow .ock{font-size:22px;cursor:pointer;line-height:1}
+.oggi .orow .olab{flex:1;font-weight:600;cursor:pointer}.oggi .orow .olab small{display:block;font-weight:400;color:var(--muted);font-size:12px}.oggi .orow.done .olab{opacity:.55;text-decoration:line-through}
+.pastart{font-size:13px;color:#0b3d7a;margin:2px 0 0 28px;font-weight:600}

@@ -6,8 +6,9 @@
   (function () {
     try {
       var dv = localStorage.getItem('dataVer');
-      if (dv === '137') return;
-      if (dv === '136') { localStorage.setItem('dataVer', '137'); return; }
+      if (dv === '138') return;
+      if (dv === '137') { localStorage.setItem('dataVer', '138'); return; }
+      if (dv === '136') { localStorage.setItem('dataVer', '138'); return; }
       var MM = (D.home && D.home.migrate) || {};
       function remapKey(map, k) {
         var q = k.lastIndexOf('||'); if (q < 0) return k;
@@ -23,7 +24,7 @@
       }
       if (dv === '135' || dv === '134' || dv === '133' || dv === '132' || dv === '131' || dv === '130' || dv === '129' || dv === '128' || dv === '127' || dv === '125' || dv === '124' || dv === '119' || dv === '118' || dv === '117' || dv === '116' || dv === '114' || dv === '110') {
         remapHi(((dv === '135' || dv === '134') ? MM.hi15 : dv === '133' ? MM.hi14 : dv === '132' ? MM.hi13 : (dv === '131' || dv === '130') ? MM.hi12 : (dv === '129' || dv === '128') ? MM.hi11 : dv === '127' ? MM.hi10 : dv === '125' ? MM.hi9 : dv === '124' ? MM.hi8 : dv === '119' ? MM.hi7 : dv === '118' ? MM.hi6 : dv === '117' ? MM.hi5 : dv === '116' ? MM.hi4 : dv === '114' ? MM.hi3 : MM.hi2) || {}); renNotes();
-        localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl'); localStorage.setItem('dataVer', '137'); return;
+        localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl'); localStorage.setItem('dataVer', '138'); return;
       }
       var M = (D.home && D.home.migrate) || { hi: {}, notes: {} };
       var hi = JSON.parse(localStorage.getItem('schemaHi') || '[]'); var nh = {};
@@ -33,7 +34,7 @@
       localStorage.setItem('notes', JSON.stringify(out));
       localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl');
       remapHi(MM.hi2 || {}); renNotes();
-      localStorage.setItem('dataVer', '137');
+      localStorage.setItem('dataVer', '138');
     } catch (e) {}
   })();
 
@@ -400,6 +401,7 @@
   function screenHtml() {
     if (route.name === 'home') return home();
     if (route.name === 'conv') return convScreen();
+    if (route.name === 'parla') return parlaScreen();
     if (route.name === 'gramm') return listScreen('Grammatica', 'Cerca nella grammatica…', grammBody);
     if (route.name === 'archivio') return listScreen('Archivio raccolte', 'Cerca in tutte le raccolte…', archBody);
     if (route.name === 'regole') return listScreen('Regole', 'Cerca una regola…', regoleBody);
@@ -1046,7 +1048,7 @@
 
   /* ---------- home ---------- */
   function home() {
-    return '<div class="top"><span class="title">Il mio inglese</span><span class="spacer"></span><span style="color:#b0b0b6;font-size:12px;font-weight:600">v137</span></div>' +
+    return '<div class="top"><span class="title">Il mio inglese</span><span class="spacer"></span><span style="color:#b0b0b6;font-size:12px;font-weight:600">v138</span></div>' +
       '<div class="search"><input id="q" type="search" placeholder="Cerca ovunque (regole, parole, racconti…)" autocomplete="off"></div>' +
       '<main class="fade" id="body">' + homeBody('') + '</main>';
   }
@@ -1128,22 +1130,19 @@
       '<div class="wlk" data-act="go2" data-arg="schema:Pensare semplice"><span>Apri la card completa</span><span class="chev">›</span></div>' +
       '<div class="wchk"><div class="wchead">✅ Prima di inviare, controlla</div>' + chk + '</div>' +
       '<div class="wchead" style="margin-top:14px">🧭 Cosa vuoi dire?</div><div class="chips wchips">' + chips + '</div>' + panel + '</div></div>' +
-      think3() + wTry() + '<div class="card" data-act="go2" data-arg="schema:Promemoria"><div class="head"><span class="ctitle">🔴 Promemoria — i miei errori ricorrenti</span><span class="chev">›</span></div></div>';
+      think3() + wTry();
   }
   function homeBody(term) {
     if (term && term.trim()) return searchAll(term.trim().toLowerCase());
-    var out = '<div class="homebtns"><button class="hbtn" data-act="go" data-arg="flashcard">▶︎ Riprendi studio</button>' +
-      '<button class="hbtn alt" data-act="go" data-arg="componi">✎ Frase del giorno</button></div>' + writeBox();
+    var out = recentChips() + oggiCard() +
+      '<div class="homebtns"><button class="hbtn" data-act="fsit" data-arg="kit">⭐ Kit per le call</button><button class="hbtn alt" data-act="go" data-arg="conv">💬 Cerca una frase</button></div>' +
+      '<details class="gtop"><summary><span>✍️ Prima di scrivere</span><span class="chev">›</span></summary><div class="gl">' + writeBox() + '</div></details>' +
+      '<div class="card" data-act="go2" data-arg="schema:Promemoria"><div class="head"><span class="ctitle">🔴 Promemoria — i miei errori ricorrenti</span><span class="chev">›</span></div></div>' + pendBar();
     out += '<div class="hgroup">Il mio spazio</div><div class="myspace">' +
-      mini('discorsi', '🗣', 'Discorsi', scripts.length) + mini('diario', '📔', 'Diario', (D.diario || []).length) +
+      mini('vocab', '🔤', 'Vocabolario', D.vocab.length) + mini('flashcard', '🃏', 'Flashcard', '') + mini('discorsi', '🗣', 'Discorsi', scripts.length) +
       mini('note', '📝', 'Note', Object.keys(notes).filter(function (k) { return notes[k]; }).length) +
       '<div class="mini" data-act="hi"><span class="mi">⭐</span><span class="ml">Evidenziate</span><span class="mn">' + hiCount() + '</span></div>' +
-      mini('preferiti', '❤️', 'Preferiti', fav.size) + '</div>' + pendBar();
-    out += '<div class="hgroup">Strumenti</div><div class="tiles">' +
-      tile('errori', '🔴', 'Ripasso errori', 'dal Promemoria') +
-      tile('allena', '🎯', 'Allenamento tempi', 'motivi e parole magiche') +
-      tile('vocab', '🔤', 'Vocabolario', D.vocab.length + ' parole') +
-      tile('flashcard', '🃏', 'Flashcard', 'Ripassa') + '</div>';
+      mini('preferiti', '❤️', 'Preferiti', fav.size) + '</div>';
     return out;
   }
   function pendBar() {
@@ -1406,6 +1405,43 @@
   }
 
 
+
+  /* ---------- OGGI + ricerche recenti ---------- */
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function oggiState() { var o = load('oggi', { d: '', done: {} }); if (o.d !== todayKey()) o = { d: todayKey(), done: {} }; return o; }
+  var OGGI = [['err', '🔴', 'Ripassa i tuoi errori', 'errori', '5 minuti'], ['all', '🎯', 'Un giro di Allenamento', 'allena', 'tempi, accento, ascolto'], ['parla', '🗣', 'Parla 30 secondi', 'parla', 'piramide degli hobby']];
+  function oggiCard() {
+    var o = oggiState(), n = OGGI.filter(function (x) { return o.done[x[0]]; }).length;
+    return '<div class="card oggi"><div class="head"><span class="ctitle">📅 Oggi <span class="cdesc">' + n + ' su ' + OGGI.length + (n === OGGI.length ? ' — fatto! 👏' : '') + '</span></span></div>' +
+      OGGI.map(function (x) { var dn = !!o.done[x[0]]; return '<div class="orow' + (dn ? ' done' : '') + '"><span class="ock" data-act="oggi-t" data-arg="' + x[0] + '">' + (dn ? '☑' : '☐') + '</span><span class="olab" data-act="oggi-go" data-arg="' + x[0] + '">' + x[1] + ' ' + x[2] + '<small>' + x[4] + '</small></span><span class="chev" data-act="oggi-go" data-arg="' + x[0] + '">›</span></div>'; }).join('') + '</div>';
+  }
+  var recentQ = load('recentQ', []);
+  function recentChips() {
+    if (!recentQ.length) return '';
+    return '<div class="chips">' + recentQ.map(function (q) { return '<button class="chip2" data-act="rq" data-arg="' + attr(q) + '">🔎 ' + esc(q) + '</button>'; }).join('') + '</div>';
+  }
+  function pushQ(q) { q = (q || '').trim(); if (q.length < 3) return; recentQ = recentQ.filter(function (x) { return x !== q; }); recentQ.unshift(q); recentQ = recentQ.slice(0, 6); save('recentQ', recentQ); }
+
+  /* ---------- PARLA 30 SECONDI (piramide e metodo in 4 passi) ---------- */
+  var PA = D.parla || { levels: [], steps: [], areas: [], models: [], times: [] }, parlaSel = 'windsurf', parlaLv = 1, parlaModel = false, parlaT = null, parlaLeft = 30;
+  function parlaScreen() {
+    var m = PA.models.filter(function (x) { return x.id === parlaSel; })[0], ar = PA.areas.filter(function (x) { return x.id === parlaSel; })[0];
+    var chips = '<div class="chips">' + PA.models.map(function (x) { return '<button class="chip2 ' + (parlaSel === x.id ? 'on' : '') + '" data-act="pa-sel" data-arg="' + x.id + '">⭐ ' + esc(x.l) + '</button>'; }).join('') + PA.areas.map(function (x) { return '<button class="chip2 ' + (parlaSel === x.id ? 'on' : '') + '" data-act="pa-sel" data-arg="' + x.id + '">' + x.ic + ' ' + esc(x.it) + '</button>'; }).join('') + '</div>';
+    var title = m ? m.l : ar ? ar.it + ' (' + ar.en + ')' : '';
+    var lv = PA.levels[parlaLv - 1];
+    var lvbar = '<div class="chips">' + PA.levels.map(function (x) { return '<button class="chip2 ' + (parlaLv === +x.n ? 'on' : '') + '" data-act="pa-lv" data-arg="' + x.n + '">Livello ' + x.n + ' · ' + esc(x.k) + '</button>'; }).join('') + '</div>';
+    var steps = PA.steps.map(function (x) { return '<div class="wstep"><span class="wn">' + x.n + '</span><b>' + esc(x.k) + '</b> — ' + esc(x.q) + '<div class="pastart">' + esc(x.s) + '</div></div>'; }).join('');
+    var out = topBar('Parla 30 secondi', 'home') + '<main class="fade">' + chips +
+      '<div class="card alcard"><div class="alq">🎤 Parla di: ' + esc(title) + '</div><div class="alhint">Dillo ad alta voce con i 4 passi, in meno di 30 secondi. Poi rifallo salendo di un livello.</div>' + lvbar +
+      '<div class="alnote"><b>' + esc(lv.k) + '</b> — ' + esc(lv.d) + '<br>' + esc(lv.ex) + (parlaLv < 3 ? '<br><i>Sali almeno al livello 3: I\'m passionate about… · I\'ve developed an interest in…</i>' : '') + '</div>' +
+      steps + '<div class="cbtns"><button class="cbtn check" data-act="pa-start">▶︎ Via: <span id="ptimer">' + parlaLeft + '</span> s</button><button class="cbtn next" data-act="pa-up">Rifallo: livello su ↑</button></div>' +
+      (m ? '<div class="cbtns"><button class="cbtn next" data-act="pa-model">' + (parlaModel ? 'Nascondi' : 'Mostra') + ' la mia risposta modello</button></div>' + (parlaModel ? '<div class="alr">' + esc(m.en) + '</div><div class="alnote">' + esc(m.it) + '</div>' + speakBtn(m.en) : '') : '<div class="hint2">Per questo argomento non hai ancora una risposta modello: scrivila tu in «Prova a scrivere» dopo aver parlato.</div>') +
+      '</div><div class="hgroup">Espressioni di tempo</div>' + PA.times.map(function (t) { return '<div class="row"><div class="main"><div class="line"><span class="en">' + esc(t.ex) + '</span><span class="it">' + esc(t.en) + ' = ' + esc(t.it) + '</span></div></div>' + speakBtn(t.ex) + '</div>'; }).join('') +
+      '<div class="lnote">usually · occasionally · often · never vanno prima del verbo (I usually have…), ma dopo to be (I\'m usually tired).</div>' +
+      '<div class="wlk" data-act="go2" data-arg="schema:Conversazione — 20."><span>Apri la card con tutte le frasi</span><span class="chev">›</span></div></main>';
+    return out;
+  }
+
   /* ---------- preferiti ---------- */
   function preferitiScreen() {
     var out = '';
@@ -1534,7 +1570,7 @@
     }
     else if (act === 'hi') { schCat = 'Evidenziate'; save('schCat', schCat); go('schemi'); }
     else if (act === 'dopen') { var cdd = el.closest('.card'), dOpen = cdd ? cdd.classList.contains('open') : diaOpen.has(arg); if (dOpen) { diaOpen.delete(arg); if (cdd) cdd.classList.remove('open'); } else { diaOpen.add(arg); if (cdd) cdd.classList.add('open'); } }
-    else if (act === 'fsit') { convSit = arg; convMax = 60; var qf = document.getElementById('q'); if (qf) qf.value = ''; convTerm = ''; var bf = document.getElementById('body'); if (bf) bf.innerHTML = convBody(''); window.scrollTo(0, 0); }
+    else if (act === 'fsit') { if (route.name !== 'conv') { convSit = arg; convTerm = ''; convMax = 60; go('conv'); return; } convSit = arg; convMax = 60; var qf = document.getElementById('q'); if (qf) qf.value = ''; convTerm = ''; var bf = document.getElementById('body'); if (bf) bf.innerHTML = convBody(''); window.scrollTo(0, 0); }
     else if (act === 'fpers') { convPers = +arg; convMax = 60; var qf2 = document.getElementById('q'); var bf2 = document.getElementById('body'); if (bf2) bf2.innerHTML = convBody(qf2 ? qf2.value : ''); }
     else if (act === 'fmore') { convMax += 60; var qf3 = document.getElementById('q'); var bf3 = document.getElementById('body'); var y1 = window.scrollY; if (bf3) bf3.innerHTML = convBody(qf3 ? qf3.value : ''); window.scrollTo(0, y1); }
     else if (act === 'fkit') { var fi = +arg; kitOver[fi] = isKit(fi) ? 0 : 1; save('kitOver', kitOver); var qf4 = document.getElementById('q'), bf4 = document.getElementById('body'), y2 = window.scrollY; if (route.name === 'conv') { if (bf4) bf4.innerHTML = convBody(qf4 ? qf4.value : ''); } else { el.textContent = isKit(fi) ? '⭐' : '☆'; el.classList.toggle('on', isKit(fi)); } window.scrollTo(0, y2); }
@@ -1542,6 +1578,16 @@
     else if (act === 'fall') { convTerm = arg; convSit = 'kit'; go('conv'); }
     else if (act === 'fpgo') { convPers = +arg; convSit = 'kit'; convTerm = ''; go('conv'); }
     else if (act === 'archtab') { archTab = arg; var qa3 = document.getElementById('q'); if (qa3) qa3.value = ''; var ba3 = document.getElementById('body'); if (ba3) ba3.innerHTML = archBody(''); window.scrollTo(0, 0); }
+    else if (act === 'oggi-t' || act === 'oggi-go') { var og = oggiState(); if (act === 'oggi-t') og.done[arg] = !og.done[arg]; else og.done[arg] = true; save('oggi', og); if (act === 'oggi-t') { render(); } else { var tg = OGGI.filter(function (x) { return x[0] === arg; })[0][3]; go(tg); } }
+    else if (act === 'rq') { var qh = document.getElementById('q'), bh = document.getElementById('body'); if (qh && bh) { qh.value = arg; runSearch(arg, bh); } }
+    else if (act === 'pa-sel') { parlaSel = arg; parlaModel = false; render(); }
+    else if (act === 'pa-lv') { parlaLv = +arg; render(); }
+    else if (act === 'pa-model') { parlaModel = !parlaModel; render(); }
+    else if (act === 'pa-up') { parlaLv = Math.min(4, parlaLv + 1); parlaLeft = 30; if (parlaT) { clearInterval(parlaT); parlaT = null; } render(); toast('Livello ' + parlaLv); }
+    else if (act === 'pa-start') {
+      if (parlaT) { clearInterval(parlaT); parlaT = null; } parlaLeft = 30; var tmEl = document.getElementById('ptimer'); if (tmEl) tmEl.textContent = parlaLeft;
+      parlaT = setInterval(function () { parlaLeft--; var t2 = document.getElementById('ptimer'); if (t2) t2.textContent = Math.max(parlaLeft, 0); if (parlaLeft <= 0) { clearInterval(parlaT); parlaT = null; parlaLeft = 30; toast('Tempo! Ora rifallo salendo di livello'); var og2 = oggiState(); og2.done.parla = true; save('oggi', og2); } }, 1000);
+    }
     else if (act === 'srchwide') { searchInside = true; var qw = document.getElementById('q'), bw = document.getElementById('body'); if (qw && bw) runSearch(qw.value, bw); }
     else if (act === 'vochard') { vocHard = !vocHard; var qv = document.getElementById('q'); var bv = document.getElementById('body'); if (bv) bv.innerHTML = vocabBody(qv ? qv.value : ''); }
     else if (act === 'acctoggle') { accOn = !accOn; save('accOn', accOn); var qa2 = document.getElementById('q'), ba2 = document.getElementById('body'); if (ba2) ba2.innerHTML = testiBody(qa2 ? qa2.value : ''); }
@@ -1654,6 +1700,7 @@
     onAct(e, el);
   });
   document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'q' && (route.name === 'home' || route.name === 'conv')) pushQ(e.target.value);
     if (e.target && e.target.id === 'lvoice') { lopts.voice = e.target.value; save('listenOpts', lopts); try { speak('Hello, this is how I sound. Nice to meet you!'); } catch (x) {} return; }
     var id = e.target && e.target.id; if (id !== 'scrimp' && id !== 'noteimp' && id !== 'bakimp') return;
     var f = e.target.files && e.target.files[0]; if (!f) return;
