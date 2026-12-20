@@ -368,8 +368,8 @@ tr.tentopen .tent{display:block}
 .scrstar.on{background:#fff0b3}
 .scrhibtn.on{background:#f5b800;color:#fff;border-color:#f5b800}
 
-.pendbar{background:#fff4e0;border-left:5px solid #f59e0b;border-radius:12px;padding:10px 12px;margin:-4px 0 14px;font-size:14px;display:flex;gap:8px;align-items:center;cursor:pointer}
-.pendbar b{flex:none}.pendbar .chev{margin-left:auto}
+.pendbar{display:inline-flex;gap:6px;align-items:center;background:#f2f2f7;color:#6e6e73;border-radius:999px;padding:5px 12px;margin:-4px 0 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+.pendbar .chev{margin-left:2px}
 .pendbox{background:#fff4e0;border-radius:12px;padding:10px 12px;margin:8px 0 12px;border-left:5px solid #f59e0b}
 .pendh{font-weight:700;margin-bottom:6px}.pendnone{color:var(--muted);font-size:14px;margin-bottom:6px}
 .pend{display:flex;gap:8px;align-items:flex-start;padding:6px 0;cursor:pointer;font-size:15px}
