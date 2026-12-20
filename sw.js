@@ -1,7 +1,7 @@
 /* Service worker — cache per uso offline. Cambia CACHE per forzare l'aggiornamento. */
-var CACHE = 'inglese-v138';
+var CACHE = 'inglese-v139';
 var ASSETS = [
-  './', './index.html', './style.css?v=138', './app.js?v=138', './data.js?v=138',
+  './', './index.html', './style.css?v=139', './app.js?v=139', './data.js?v=139',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'
 ];
 self.addEventListener('install', function (e) {
