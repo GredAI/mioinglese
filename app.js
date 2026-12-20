@@ -6,11 +6,12 @@
   (function () {
     try {
       var dv = localStorage.getItem('dataVer');
-      if (dv === '138') { localStorage.setItem('dataVer', '140'); return; }
-      if (dv === '139') { localStorage.setItem('dataVer', '140'); return; }
-      if (dv === '140') return;
-      if (dv === '137') { localStorage.setItem('dataVer', '140'); return; }
-      if (dv === '136') { localStorage.setItem('dataVer', '140'); return; }
+      if (dv === '138') { localStorage.setItem('dataVer', '141'); return; }
+      if (dv === '139') { localStorage.setItem('dataVer', '141'); return; }
+      if (dv === '140') { localStorage.setItem('dataVer', '141'); return; }
+      if (dv === '141') return;
+      if (dv === '137') { localStorage.setItem('dataVer', '141'); return; }
+      if (dv === '136') { localStorage.setItem('dataVer', '141'); return; }
       var MM = (D.home && D.home.migrate) || {};
       function remapKey(map, k) {
         var q = k.lastIndexOf('||'); if (q < 0) return k;
@@ -26,7 +27,7 @@
       }
       if (dv === '135' || dv === '134' || dv === '133' || dv === '132' || dv === '131' || dv === '130' || dv === '129' || dv === '128' || dv === '127' || dv === '125' || dv === '124' || dv === '119' || dv === '118' || dv === '117' || dv === '116' || dv === '114' || dv === '110') {
         remapHi(((dv === '135' || dv === '134') ? MM.hi15 : dv === '133' ? MM.hi14 : dv === '132' ? MM.hi13 : (dv === '131' || dv === '130') ? MM.hi12 : (dv === '129' || dv === '128') ? MM.hi11 : dv === '127' ? MM.hi10 : dv === '125' ? MM.hi9 : dv === '124' ? MM.hi8 : dv === '119' ? MM.hi7 : dv === '118' ? MM.hi6 : dv === '117' ? MM.hi5 : dv === '116' ? MM.hi4 : dv === '114' ? MM.hi3 : MM.hi2) || {}); renNotes();
-        localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl'); localStorage.setItem('dataVer', '140'); return;
+        localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl'); localStorage.setItem('dataVer', '141'); return;
       }
       var M = (D.home && D.home.migrate) || { hi: {}, notes: {} };
       var hi = JSON.parse(localStorage.getItem('schemaHi') || '[]'); var nh = {};
@@ -36,7 +37,7 @@
       localStorage.setItem('notes', JSON.stringify(out));
       localStorage.removeItem('listenSel'); localStorage.removeItem('listenExcl');
       remapHi(MM.hi2 || {}); renNotes();
-      localStorage.setItem('dataVer', '140');
+      localStorage.setItem('dataVer', '141');
     } catch (e) {}
   })();
 
@@ -1050,7 +1051,7 @@
 
   /* ---------- home ---------- */
   function home() {
-    return '<div class="top"><span class="title">Il mio inglese</span><span class="spacer"></span><span style="color:#b0b0b6;font-size:12px;font-weight:600">v140</span></div>' +
+    return '<div class="top"><span class="title">Il mio inglese</span><span class="spacer"></span><span style="color:#b0b0b6;font-size:12px;font-weight:600">v141</span></div>' +
       '<div class="search"><input id="q" type="search" placeholder="Cerca ovunque (regole, parole, racconti…)" autocomplete="off"></div>' +
       '<main class="fade" id="body">' + homeBody('') + '</main>';
   }
@@ -1292,6 +1293,7 @@
 
   /* ---------- CONVERSAZIONE: frasi pronte, una per riga, per funzione ---------- */
   var FR = D.frasi || { S: [], P: [], C: [], F: [] }, kitOver = load('kitOver', {}), convSit = 'kit', convPers = -1, convTerm = '', convMax = 60, FRH = null;
+  if (FR.RM && localStorage.getItem('kitRm') !== '141') { var nk = {}; Object.keys(kitOver).forEach(function (k) { var n = FR.RM[+k]; if (n >= 0) nk[n] = kitOver[k]; }); kitOver = nk; save('kitOver', kitOver); localStorage.setItem('kitRm', '141'); }
   function isKit(i) { return kitOver.hasOwnProperty(i) ? !!kitOver[i] : !!FR.F[i][7]; }
   function frHay() { if (!FRH) FRH = FR.F.map(function (f) { return ' ' + fold(f[0] + ' ' + f[1] + ' ' + (f[6] || '')) + ' '; }); return FRH; }
   function attr(x) { return esc(x).replace(/"/g, '&quot;'); }
